@@ -1,24 +1,56 @@
+/* 1. กำหนดตัวแปรโทนสี เบจ - เลือดหมู */
+:root {
+  --bg-beige: #FAF6F0;          /* สีเบจครีมอ่อน สบายตาสำหรับพื้นหลัง */
+  --surface-beige: #F2EBE1;     /* สีเบจเข้มขึ้นเล็กน้อยสำหรับปุ่มหรือการ์ด */
+  --burgundy: #6D1A2A;          /* สีเลือดหมูหลัก ดูหรูหราและมีมิติ */
+  --burgundy-hover: #52111D;    /* สีเลือดหมูเข้มเมื่อเอาเมาส์ชี้ */
+  --burgundy-soft: rgba(109, 26, 42, 0.08);   /* สีเลือดหมูจางๆ สำหรับพื้นหลังปุ่ม */
+  --burgundy-border: rgba(109, 26, 42, 0.25); /* สีขอบโทนเลือดหมู */
+  --text-main: #2D2224;         /* สีน้ำตาลเข้มอมแดง สำหรับข้อความหลัก (อ่านง่ายกว่าสีดำสนิท) */
+  --text-muted: #6E5D60;        /* สีน้ำตาลเทา สำหรับข้อความรอง */
+  --border-warm: #E2D6C8;       /* สีเส้นขอบโทนอุ่น */
+  --shadow-warm: 0 8px 24px rgba(109, 26, 42, 0.12); /* เงาสีเลือดหมูบางๆ */
+}
+
+/* ตั้งค่าพื้นหลังหลักของหน้าเว็บ */
+body {
+  background-color: var(--bg-beige);
+  color: var(--text-main);
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+/* 2. ปุ่ม Counter สไตล์มินิมอลหรู */
 .counter {
   font-size: 16px;
-  padding: 5px 10px;
-  border-radius: 5px;
-  color: var(--accent);
-  background: var(--accent-bg);
-  border: 2px solid transparent;
-  transition: border-color 0.3s;
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: 8px;
+  color: var(--burgundy);
+  background: var(--burgundy-soft);
+  border: 1.5px solid var(--burgundy-border);
+  cursor: pointer;
+  transition: all 0.25s ease;
   margin-bottom: 24px;
 
   &:hover {
-    border-color: var(--accent-border);
+    background: var(--burgundy);
+    color: #FAF6F0;
+    border-color: var(--burgundy);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-warm);
   }
+
   &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+    outline: 2px solid var(--burgundy);
+    outline-offset: 3px;
   }
 }
 
+/* 3. ส่วนแสดงโลโก้ Hero */
 .hero {
   position: relative;
+  padding: 16px 0;
 
   .base,
   .framework,
@@ -31,6 +63,7 @@
     width: 170px;
     position: relative;
     z-index: 0;
+    filter: drop-shadow(0 12px 20px rgba(109, 26, 42, 0.1));
   }
 
   .framework,
@@ -56,6 +89,7 @@
   }
 }
 
+/* 4. ส่วนจัดกึ่งกลาง */
 #center {
   display: flex;
   flex-direction: column;
@@ -70,14 +104,22 @@
   }
 }
 
+/* 5. ส่วน Next Steps */
 #next-steps {
   display: flex;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--border-warm);
+  background: linear-gradient(180deg, rgba(242, 235, 225, 0.4) 0%, transparent 100%);
   text-align: left;
 
   & > div {
     flex: 1 1 0;
-    padding: 32px;
+    padding: 36px 32px;
+    transition: background-color 0.3s ease;
+
+    &:hover {
+      background-color: rgba(242, 235, 225, 0.5);
+    }
+
     @media (max-width: 1024px) {
       padding: 24px 20px;
     }
@@ -85,8 +127,18 @@
 
   .icon {
     margin-bottom: 16px;
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
+    color: var(--burgundy);
+  }
+
+  h2, h3 {
+    color: var(--burgundy);
+  }
+
+  p {
+    color: var(--text-muted);
+    line-height: 1.6;
   }
 
   @media (max-width: 1024px) {
@@ -96,19 +148,20 @@
 }
 
 #docs {
-  border-right: 1px solid var(--border);
+  border-right: 1px solid var(--border-warm);
 
   @media (max-width: 1024px) {
     border-right: none;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--border-warm);
   }
 }
 
+/* 6. ปุ่มลิงก์โซเชียลและเอกสาร */
 #next-steps ul {
   list-style: none;
   padding: 0;
   display: flex;
-  gap: 8px;
+  gap: 10px;
   margin: 32px 0 0;
 
   .logo {
@@ -116,20 +169,27 @@
   }
 
   a {
-    color: var(--text-h);
-    font-size: 16px;
-    border-radius: 6px;
-    background: var(--social-bg);
+    color: var(--burgundy);
+    font-size: 15px;
+    font-weight: 500;
+    border-radius: 8px;
+    background: var(--surface-beige);
+    border: 1px solid var(--border-warm);
     display: flex;
-    padding: 6px 12px;
+    padding: 8px 14px;
     align-items: center;
     gap: 8px;
     text-decoration: none;
-    transition: box-shadow 0.3s;
+    transition: all 0.25s ease;
 
     &:hover {
-      box-shadow: var(--shadow);
+      background: var(--burgundy);
+      color: #FAF6F0;
+      border-color: var(--burgundy);
+      box-shadow: var(--shadow-warm);
+      transform: translateY(-1px);
     }
+
     .button-icon {
       height: 18px;
       width: 18px;
@@ -142,7 +202,7 @@
     justify-content: center;
 
     li {
-      flex: 1 1 calc(50% - 8px);
+      flex: 1 1 calc(50% - 10px);
     }
 
     a {
@@ -153,9 +213,11 @@
   }
 }
 
+/* 7. เส้นคั่นและสัญลักษณ์ Ticks */
 #spacer {
   height: 88px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--border-warm);
+
   @media (max-width: 1024px) {
     height: 48px;
   }
@@ -175,10 +237,11 @@
 
   &::before {
     left: 0;
-    border-left-color: var(--border);
+    border-left-color: var(--burgundy); /* เปลี่ยนหัวลูกศรเล็กๆ เป็นสีเลือดหมูให้ดูมีลูกเล่น */
   }
+
   &::after {
     right: 0;
-    border-right-color: var(--border);
+    border-right-color: var(--burgundy);
   }
 }
