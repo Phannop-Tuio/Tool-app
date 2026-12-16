@@ -1,86 +1,63 @@
 import React, { useState } from 'react';
-import { signInWithEmail } from '../services/authService';
+import Swal from 'sweetalert2';
+import { supabase } from '../lib/supabase';
 
-export default function LoginForm({ onLoginSuccess }) {
+export default function LoginForm({ onSuccess }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
 
-  async function handleSubmit(e) {
-    e.preventDefault();
-    setErrorMsg('');
-
-    if (!email.trim() || !password) {
-      setErrorMsg('กรุณากรอกอีเมลและรหัสผ่านให้ครบถ้วน');
-      return;
-    }
-
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (!email.trim() || !password) return;
     setLoading(true);
     try {
-      const data = await signInWithEmail(email, password);
-      if (onLoginSuccess) onLoginSuccess(data.user);
-    } catch (err) {
-      setErrorMsg(err.message || 'เข้าสู่ระบบไม่สำเร็จ กรุณาตรวจสอบข้อมูลอีกครั้ง');
+      const { error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+      if (error) throw error;
+      // App.jsx listens to onAuthStateChange and loads the dashboard.
+      // Do not call onSuccess here: App.jsx already loads data on sign-in.
+    } catch (error) {
+      await Swal.fire({
+        icon: 'error',
+        title: 'เข้าสู่ระบบไม่สำเร็จ',
+        text: error.message || 'กรุณาตรวจสอบอีเมลและรหัสผ่าน',
+        confirmButtonColor: '#2563eb',
+      });
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-      <div className="w-full max-w-sm bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-        <div className="mb-6">
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
-            Tool & Jig System
-          </p>
-          <h1 className="text-xl font-semibold text-slate-900 mt-1">เข้าสู่ระบบ</h1>
-        </div>
-
-        {errorMsg && (
-          <div className="mb-4 rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-sm text-red-700">
-            {errorMsg}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
-              อีเมล (Email)
-            </label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="name@company.com"
-              autoComplete="email"
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
-              รหัสผ่าน (Password)
-            </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              autoComplete="current-password"
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-xl bg-slate-900 text-white py-2.5 text-sm font-medium hover:bg-slate-800 disabled:opacity-50 transition"
-          >
-            {loading ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ'}
-          </button>
-        </form>
+    <section className="w-full rounded-2xl border border-slate-200 bg-white p-6 shadow-lg sm:p-8">
+      <div className="mb-7 text-center">
+        <div className="mb-2 text-3xl" aria-hidden="true">⚒</div>
+        <h1 className="text-2xl font-bold text-slate-900">Tool & Jig Management</h1>
+        <p className="mt-2 text-sm text-slate-500">เข้าสู่ระบบเพื่อจัดการอุปกรณ์</p>
       </div>
-    </div>
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <div>
+          <label htmlFor="login-email" className="mb-1 block text-sm font-medium text-slate-700">Email</label>
+          <input id="login-email" type="email" autoComplete="username" required
+            value={email} onChange={(event) => setEmail(event.target.value)}
+            className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            placeholder="name@company.com" />
+        </div>
+        <div>
+          <label htmlFor="login-password" className="mb-1 block text-sm font-medium text-slate-700">Password</label>
+          <input id="login-password" type="password" autoComplete="current-password" required
+            value={password} onChange={(event) => setPassword(event.target.value)}
+            className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            placeholder="รหัสผ่าน" />
+        </div>
+        <button type="submit" disabled={loading}
+          className="w-full rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60">
+          {loading ? 'กำลังเข้าสู่ระบบ...' : 'Sign in'}
+        </button>
+      </form>
+    </section>
   );
 }
