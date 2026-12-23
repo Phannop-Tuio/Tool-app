@@ -174,7 +174,12 @@ export default function App() {
   }
 
   if (!session) {
-    return <LoginForm onSuccess={loadAllData} />;
+    return <LoginForm 
+    onSuccess={loadAllData}
+    darkMode={darkMode}
+    setDarkMode={setDarkMode}
+    />;
+       
   }
 
   const isAdmin = profile?.role === 'admin';
