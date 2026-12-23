@@ -1,15 +1,15 @@
 @import "tailwindcss";
+
 :root {
-  /* ชุดสีหลัก โทนเบจ - เลือดหมู */
-  --text: #6E5D60;                              /* สีน้ำตาลเทาอมแดง สำหรับข้อความรอง */
-  --text-h: #2D2224;                            /* สีน้ำตาลเข้มอมแดง สำหรับหัวข้อ (นุ่มนวลกว่าสีดำ) */
-  --bg: #FAF6F0;                                /* สีเบจครีมอ่อน สำหรับพื้นหลังหลัก */
-  --border: #E2D6C8;                            /* สีเส้นขอบโทนเบจอุ่น */
-  --code-bg: #F2EBE1;                           /* สีเบจเข้มขึ้นเล็กน้อย สำหรับกล่องโค้ด */
-  --accent: #6D1A2A;                            /* สีเลือดหมูหลัก */
-  --accent-bg: rgba(109, 26, 42, 0.08);         /* สีเลือดหมูจางๆ สำหรับพื้นหลังปุ่ม */
-  --accent-border: rgba(109, 26, 42, 0.35);     /* สีขอบโทนเลือดหมู */
-  --social-bg: rgba(242, 235, 225, 0.75);       /* สีพื้นหลังปุ่มโซเชียล */
+  --text: #6E5D60;
+  --text-h: #2D2224;
+  --bg: #FAF6F0;
+  --border: #E2D6C8;
+  --code-bg: #F2EBE1;
+  --accent: #6D1A2A;
+  --accent-bg: rgba(109, 26, 42, 0.08);
+  --accent-border: rgba(109, 26, 42, 0.35);
+  --social-bg: rgba(242, 235, 225, 0.75);
   --shadow:
     rgba(109, 26, 42, 0.12) 0 10px 15px -3px,
     rgba(109, 26, 42, 0.06) 0 4px 6px -2px;
@@ -27,38 +27,19 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
 }
 
-/* โหมดมืด (Dark Mode) ปรับให้เป็นโทนเลือดหมูเข้ม-เบจอุ่น */
-@media (prefers-color-scheme: dark) {
+@media (max-width: 1024px) {
   :root {
-    --text: #C7B9B5;
-    --text-h: #FAF6F0;
-    --bg: #1E1315;                              /* พื้นหลังสีเลือดหมูเข้มเกือบดำ */
-    --border: #3D282C;
-    --code-bg: #2A1B1E;
-    --accent: #D97A8C;                          /* สีชมพูอมเลือดหมูสว่าง เพื่อให้อ่านง่ายบนพื้นมืด */
-    --accent-bg: rgba(217, 122, 140, 0.15);
-    --accent-border: rgba(217, 122, 140, 0.45);
-    --social-bg: rgba(42, 27, 30, 0.8);
-    --shadow:
-      rgba(0, 0, 0, 0.45) 0 10px 15px -3px,
-      rgba(0, 0, 0, 0.3) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(1.8);
+    font-size: 16px;
   }
 }
 
 body {
   margin: 0;
   min-width: 320px;
-  background-color: #f1f5f9;
+  background-color: var(--bg);
+  color: var(--text-h);
 }
 
 #root {
@@ -83,7 +64,10 @@ h2 {
   line-height: 118%;
   letter-spacing: -0.24px;
   margin: 0 0 8px;
-  @media (max-width: 1024px) {
+}
+
+@media (max-width: 1024px) {
+  h2 {
     font-size: 20px;
   }
 }
