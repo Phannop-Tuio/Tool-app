@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Swal from 'sweetalert2';
+import './App.css';
 import { supabase } from './lib/supabase';
 import { fetchMasterOptions } from './services/optionService';
 import { deleteToolJigPhoto } from './services/storageService';
@@ -27,6 +28,21 @@ export default function App() {
   const [dataLoading, setDataLoading] = useState(false);
   const [activePage, setActivePage] = useState('dashboard');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // ระบบสลับ Dark Mode (จำค่าไว้ในเบราว์เซอร์)
+  const [darkMode, setDarkMode] = useState(() => {
+    return localStorage.getItem('theme') === 'dark';
+  });
+
+  useEffect(() => {
+    if (darkMode) {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('theme', 'dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+      localStorage.setItem('theme', 'light');
+    }
+  }, [darkMode]);
 
   const loadProfile = useCallback(async (userId) => {
     if (!userId) {
@@ -60,7 +76,7 @@ export default function App() {
         icon: 'error',
         title: 'โหลดข้อมูลไม่สำเร็จ',
         text: err.message || 'ไม่สามารถดึงข้อมูลจากระบบได้',
-        confirmButtonColor: '#0f172a',
+        confirmButtonColor: '#6D1A2A',
       });
     } finally {
       setDataLoading(false);
@@ -116,8 +132,8 @@ export default function App() {
       showCancelButton: true,
       confirmButtonText: 'ลบข้อมูล',
       cancelButtonText: 'ยกเลิก',
-      confirmButtonColor: '#dc2626',
-      cancelButtonColor: '#64748b',
+      confirmButtonColor: '#6D1A2A',
+      cancelButtonColor: '#6E5D60',
     });
 
     if (!confirmRes.isConfirmed) return;
@@ -136,7 +152,7 @@ export default function App() {
       await Swal.fire({
         icon: 'success',
         title: 'ลบข้อมูลสำเร็จ',
-        confirmButtonColor: '#0f172a',
+        confirmButtonColor: '#6D1A2A',
         timer: 1500,
       });
     } catch (err) {
@@ -144,31 +160,21 @@ export default function App() {
         icon: 'error',
         title: 'ลบข้อมูลไม่สำเร็จ',
         text: err.message || 'เกิดข้อผิดพลาดระหว่างลบข้อมูล',
-        confirmButtonColor: '#0f172a',
+        confirmButtonColor: '#6D1A2A',
       });
     }
   }
-  console.log('AUTH DEBUG:', {
-  authLoading,
-  hasSession: !!session,
-});
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 text-sm text-slate-600">
+      <div className="min-h-screen bg-[#FAF6F0] dark:bg-[#180F11] flex items-center justify-center p-4 text-sm text-[#6E5D60] dark:text-[#C7B9B5]">
         กำลังตรวจสอบสิทธิ์การใช้งาน...
       </div>
     );
   }
 
   if (!session) {
-    return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-        <div className="w-full max-w-md">
-          <LoginForm onSuccess={loadAllData} />
-        </div>
-      </div>
-    );
+    return <LoginForm onSuccess={loadAllData} />;
   }
 
   const isAdmin = profile?.role === 'admin';
@@ -179,12 +185,14 @@ export default function App() {
     { id: 'tools', label: 'Tool List', icon: '☷' },
     ...(isAdmin ? [{ id: 'admin', label: 'Admin Settings', icon: '⚙' }] : []),
   ];
+
   function navigate(page) {
     if (page === 'add' && activePage !== 'add') setEditingRecord(null);
     setActivePage(page);
     setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+
   const toolList = (
     <ToolJigList
       records={records}
@@ -197,6 +205,7 @@ export default function App() {
       onDelete={handleDeleteRecord}
     />
   );
+
   const toolForm = (
     <ToolJigForm
       userId={session.user?.id}
@@ -212,41 +221,113 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-900 md:flex">
-      {mobileMenuOpen && <button type="button" aria-label="Close menu" onClick={() => setMobileMenuOpen(false)} className="fixed inset-0 z-20 bg-slate-950/50 md:hidden" />}
-      <aside className={`${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'} fixed inset-y-0 left-0 z-30 w-64 bg-slate-900 text-white transition-transform md:sticky md:top-0 md:h-screen md:translate-x-0 flex flex-col`}>
-        <div className="border-b border-white/10 px-6 py-7 text-2xl font-bold tracking-tight">⚒ Tool & Jig</div>
+    <div className="min-h-screen bg-[#FAF6F0] text-[#2D2224] dark:bg-[#180F11] dark:text-[#FAF6F0] md:flex transition-colors duration-200">
+      {mobileMenuOpen && (
+        <button
+          type="button"
+          aria-label="Close menu"
+          onClick={() => setMobileMenuOpen(false)}
+          className="fixed inset-0 z-20 bg-[#180F11]/60 md:hidden"
+        />
+      )}
+
+      {/* แถบเมนูด้านซ้าย โทนเลือดหมูเข้ม */}
+      <aside className={`${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'} fixed inset-y-0 left-0 z-30 w-64 bg-[#3D0E17] dark:bg-[#241216] text-[#FAF6F0] transition-transform md:sticky md:top-0 md:h-screen md:translate-x-0 flex flex-col border-r border-[#52111D]`}>
+        <div className="border-b border-[#FAF6F0]/15 px-6 py-7 text-2xl font-bold tracking-tight text-[#FAF6F0]">
+          ⚒ Tool & Jig
+        </div>
         <nav className="flex-1 space-y-1 p-3" aria-label="Main navigation">
           {pages.map((page) => (
-            <button key={page.id} type="button" onClick={() => navigate(page.id)} aria-current={activePage === page.id ? 'page' : undefined}
-              className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium transition ${activePage === page.id ? 'bg-blue-600 text-white shadow-lg shadow-blue-950/30' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>
-              <span aria-hidden="true" className="w-6 text-center text-xl">{page.icon}</span>{page.label}
+            <button
+              key={page.id}
+              type="button"
+              onClick={() => navigate(page.id)}
+              aria-current={activePage === page.id ? 'page' : undefined}
+              className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium transition ${
+                activePage === page.id
+                  ? 'bg-[#6D1A2A] text-[#FAF6F0] shadow-lg shadow-black/25 border border-[#FAF6F0]/20'
+                  : 'text-[#E2D6C8] hover:bg-[#FAF6F0]/10 hover:text-white'
+              }`}
+            >
+              <span aria-hidden="true" className="w-6 text-center text-xl">{page.icon}</span>
+              {page.label}
             </button>
           ))}
         </nav>
-        <div className="border-t border-white/10 px-5 py-4 text-xs text-slate-400 break-all">{session.user?.email}</div>
+        <div className="border-t border-[#FAF6F0]/15 px-5 py-4 text-xs text-[#E2D6C8]/80 break-all">
+          {session.user?.email}
+        </div>
       </aside>
 
+      {/* ส่วนเนื้อหาหลักด้านขวา */}
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3 sm:px-7">
-          <button type="button" onClick={() => setMobileMenuOpen(true)} aria-label="Open menu" className="rounded-lg border border-slate-200 px-3 py-2 md:hidden">☰</button>
-          <div className="hidden text-sm font-semibold text-slate-600 md:block">Tool & Jig Management</div>
+        <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[#E2D6C8] dark:border-[#3D282C] bg-[#F2EBE1]/90 dark:bg-[#241619]/90 backdrop-blur-sm px-4 py-3 sm:px-7">
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            aria-label="Open menu"
+            className="rounded-lg border border-[#E2D6C8] dark:border-[#3D282C] bg-[#FAF6F0] dark:bg-[#180F11] px-3 py-2 md:hidden"
+          >
+            ☰
+          </button>
+          <div className="hidden text-sm font-semibold text-[#6E5D60] dark:text-[#C7B9B5] md:block">
+            Tool & Jig Management
+          </div>
           <div className="ml-auto flex items-center gap-2">
-            <span className="rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold uppercase text-blue-700">{profile?.role || 'user'}</span>
-            <button type="button" onClick={handleLogout} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium hover:bg-slate-50">Sign out</button>
+            {/* ปุ่มสลับโหมด สว่าง / มืด */}
+            <button
+              type="button"
+              onClick={() => setDarkMode(!darkMode)}
+              title={darkMode ? 'เปลี่ยนเป็นโหมดสว่าง' : 'เปลี่ยนเป็นโหมดมืด'}
+              className="rounded-lg border border-[#E2D6C8] dark:border-[#3D282C] bg-[#FAF6F0] dark:bg-[#180F11] px-3 py-2 text-xs font-medium text-[#6D1A2A] dark:text-[#E592A2] hover:bg-[#6D1A2A]/10 transition"
+            >
+              {darkMode ? '☀️ Light' : '🌙 Dark'}
+            </button>
+
+            <span className="rounded-lg bg-[#6D1A2A]/10 dark:bg-[#D97A8C]/15 border border-[#6D1A2A]/25 dark:border-[#D97A8C]/30 px-3 py-2 text-xs font-bold uppercase text-[#6D1A2A] dark:text-[#E592A2]">
+              {profile?.role || 'user'}
+            </span>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="rounded-lg border border-[#E2D6C8] dark:border-[#3D282C] bg-[#FAF6F0] dark:bg-[#180F11] px-3 py-2 text-xs font-medium text-[#2D2224] dark:text-[#FAF6F0] hover:bg-[#6D1A2A] hover:text-[#FAF6F0] hover:border-[#6D1A2A] transition"
+            >
+              Sign out
+            </button>
           </div>
         </header>
+
         <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-7 sm:py-9">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Tool & Jig Management</h1>
-              <p className="mt-1 text-slate-500">{pages.find((page) => page.id === activePage)?.label}</p>
+              <h1 className="text-2xl font-bold tracking-tight text-[#2D2224] dark:text-[#FAF6F0] sm:text-3xl">
+                Tool & Jig Management
+              </h1>
+              <p className="mt-1 text-[#6E5D60] dark:text-[#B8A8AB]">
+                {pages.find((page) => page.id === activePage)?.label}
+              </p>
             </div>
             <div className="flex flex-wrap gap-2">
-              {activePage !== 'add' && <button type="button" onClick={() => navigate('add')} className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700">+ Add Tool / Jig</button>}
-              <button type="button" onClick={loadAllData} disabled={dataLoading} className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50">{dataLoading ? 'กำลังรีเฟรช...' : '↻ Refresh'}</button>
+              {activePage !== 'add' && (
+                <button
+                  type="button"
+                  onClick={() => navigate('add')}
+                  className="rounded-xl bg-[#6D1A2A] px-4 py-2.5 text-sm font-semibold text-[#FAF6F0] shadow-sm hover:bg-[#52111D] transition"
+                >
+                  + Add Tool / Jig
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={loadAllData}
+                disabled={dataLoading}
+                className="rounded-xl border border-[#E2D6C8] dark:border-[#3D282C] bg-[#F2EBE1] dark:bg-[#241619] px-4 py-2.5 text-sm font-medium text-[#2D2224] dark:text-[#FAF6F0] hover:border-[#6D1A2A] dark:hover:border-[#D97A8C] disabled:opacity-50 transition"
+              >
+                {dataLoading ? 'กำลังรีเฟรช...' : '↻ Refresh'}
+              </button>
             </div>
           </div>
+
           {activePage === 'dashboard' && <><DashboardSummary records={records} />{toolList}</>}
           {activePage === 'add' && toolForm}
           {activePage === 'tools' && toolList}
